@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тайна Черемши 2: Космический ГОСТ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            background-color: #0c0a09; 
+            font-family: 'Courier New', Courier, monospace; 
+            background-image: radial-gradient(#991b1b 0.5px, transparent 0.5px);
+            background-size: 24px 24px;
+        }
+        .vn-window { 
+            background: rgba(28, 25, 23, 0.95); 
+            border: 4px solid #dc2626; 
+            box-shadow: 0 0 30px rgba(220, 38, 38, 0.3);
+        }
+        .svg-container {
+            width: 100%;
+            height: 350px;
+            background-color: #1c1917;
+            border-bottom: 4px solid #dc2626;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .glow-text {
+            text-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+        }
+        button {
+            transition: all 0.2s ease;
+        }
+        button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4 text-stone-200">
+
+    <div class="max-w-2xl w-full vn-window rounded-2xl overflow-hidden flex flex-col">
+        <!-- Векторная графика (SVG) -->
+        <div id="graphics" class="svg-container">
+            <!-- Графика рендерится через JavaScript -->
+        </div>
+
+        <!-- Текстовый интерфейс игры -->
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-4 border-b border-red-900 pb-2">
+                <span id="speaker-name" class="text-xl font-bold text-red-500 glow-text"></span>
+                <span id="inventory-badge" class="text-xs bg-red-950 text-red-400 px-2 py-1 rounded border border-red-800">Инвентарь: пуст</span>
+            </div>
+            
+            <p id="dialogue" class="text-base md:text-lg mb-6 min-h-[110px] leading-relaxed text-stone-300"></p>
+            
+            <div id="choices" class="flex flex-col gap-3">
+                <!-- Сюжетные кнопки -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Специальные векторные сцены (SVG) высокого качества
+        const scenes = {
+            portal: `
+                <svg viewBox="0 0 400 300" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="300" fill="#181514"/>
+                    <!-- Космический фон -->
+                    <circle cx="50" cy="60" r="1" fill="#fff" opacity="0.8"/>
+                    <circle cx="320" cy="80" r="1.5" fill="#fff" opacity="0.9"/>
+                    <circle cx="180" cy="220" r="1" fill="#fff" opacity="0.5"/>
+                    <circle cx="280" cy="240" r="2" fill="#fff" opacity="0.7"/>
+                    <!-- Созвездие Красной Звезды -->
+                    <polygon points="200,30 215,70 255,70 222,95 235,135 200,110 165,135 178,95 145,70 185,70" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="4"/>
+                    <!-- Портал вознесения -->
+                    <ellipse cx="200" cy="160" rx="110" ry="70" fill="none" stroke="#ea580c" stroke-width="5" opacity="0.8"/>
+                    <ellipse cx="200" cy="160" rx="90" ry="55" fill="none" stroke="#f97316" stroke-width="3" opacity="0.6"/>
+                    <ellipse cx="200" cy="160" rx="130" ry="85" fill="none" stroke="#f43f5e" stroke-width="1" stroke-dasharray="5"/>
+                    <!-- Парящий силуэт Гипер-Хрущевки -->
+                    <g transform="translate(145, 120)">
+                        <rect width="110" height="80" fill="#44403c" stroke="#dc2626" stroke-width="2"/>
+                        <!-- Светящиеся окна -->
+                        <rect x="15" y="15" width="15" height="20" fill="#fef08a" opacity="0.9"/>
+                        <rect x="45" y="15" width="15" height="20" fill="#fef08a" opacity="0.4"/>
+                        <rect x="75" y="15" width="15" height="20" fill="#fef08a" opacity="0.9"/>
+                        <rect x="15" y="45" width="15" height="20" fill="#fef08a" opacity="0.7"/>
+                        <rect x="45" y="45" width="15" height="20" fill="#fef08a" opacity="0.9"/>
+                        <rect x="75" y="45" width="15" height="20" fill="#44403c"/>
+                    </g>
+                </svg>
+            `,
+            potuzhnolit: `
+                <svg viewBox="0 0 400 300" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="300" fill="#181514"/>
+                    <circle cx="80" cy="100" r="1.5" fill="#fff" opacity="0.8"/>
+                    <circle cx="300" cy="50" r="1" fill="#fff" opacity="0.9"/>
+                    <!-- Линии скорости -->
+                    <line x1="20" y1="150" x2="120" y2="150" stroke="#fff" stroke-width="2" stroke-dasharray="10,15" opacity="0.5"/>
+                    <line x1="50" y1="180" x2="160" y2="180" stroke="#fff" stroke-width="1" opacity="0.3"/>
+                    <line x1="10" y1="120" x2="80" y2="120" stroke="#fff" stroke-width="1.5" stroke-dasharray="5,10" opacity="0.4"/>
+                    
+                    <!-- Корпус самолета -->
+                    <ellipse cx="220" cy="150" rx="90" ry="28" fill="#0284c7"/>
+                    <polygon points="130,150 90,120 100,150" fill="#0369a1"/> <!-- Хвост -->
+                    <polygon points="250,155 210,195 190,155" fill="#0369a1"/> <!-- Крыло -->
+                    
+                    <!-- Кабина пилота -->
+                    <path d="M 195 133 Q 230 105 265 138 Z" fill="#7dd3fc" opacity="0.8"/>
+                    
+                    <!-- Силуэт пилота -->
+                    <circle cx="230" cy="128" r="9" fill="#1e293b"/> <!-- Голова -->
+                    <rect x="218" y="124" width="22" height="6" fill="#facc15" rx="2"/> <!-- Летные очки -->
+                    <path d="M 230 137 L 225 150 L 235 150 Z" fill="#b91c1c"/> <!-- Шарф -->
+
+                    <!-- Надпись -->
+                    <text x="215" y="157" fill="#fff" font-size="12" font-weight="bold" font-family="sans-serif" text-anchor="middle" transform="rotate(-3 215 157)" letter-spacing="1">ПОТУЖНОЛІТ</text>
+                    
+                    <!-- Пламя двигателя -->
+                    <polygon points="130,142 60,150 130,158" fill="#ea580c"/>
+                    <polygon points="130,146 80,150 130,154" fill="#fef08a"/>
+                </svg>
+            `,
+            inside_khrushchyovka: `
+                <svg viewBox="0 0 400 300" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="300" fill="#292524"/>
+                    <!-- Стены с советскими коврами -->
+                    <rect x="20" y="20" width="360" height="200" fill="#781d1d" stroke="#b45309" stroke-width="4"/>
+                    <!-- Узоры ковра -->
+                    <path d="M 40,40 L 360,40 M 40,200 L 360,200" stroke="#f59e0b" stroke-width="2" stroke-dasharray="10,10"/>
+                    <circle cx="200" cy="110" r="50" fill="none" stroke="#f59e0b" stroke-width="3"/>
+                    <polygon points="200,80 210,100 230,100 215,115 220,135 200,120 180,135 185,115 170,100 190,100" fill="none" stroke="#f59e0b" stroke-width="2"/>
+                    <!-- Пульт Управления Космосом -->
+                    <rect x="50" y="220" width="300" height="80" fill="#44403c" stroke="#78716c" stroke-width="3"/>
+                    <!-- Кнопки и экраны -->
+                    <rect x="70" y="235" width="50" height="30" fill="#0284c7"/>
+                    <circle cx="80" cy="250" r="5" fill="#f43f5e"/>
+                    <circle cx="95" cy="250" r="5" fill="#22c55e"/>
+                    <circle cx="110" cy="250" r="5" fill="#eab308"/>
+                    <!-- Главный рычаг ГОСТа -->
+                    <rect x="180" y="230" width="40" height="40" fill="#1e293b"/>
+                    <line x1="200" y1="240" x2="190" y2="210" stroke="#94a3b8" stroke-width="8"/>
+                    <circle cx="190" cy="210" r="10" fill="#dc2626"/>
+                    <!-- Осциллограф -->
+                    <rect x="260" y="230" width="60" height="40" fill="#0f172a"/>
+                    <path d="M 260,250 Q 275,230 290,250 T 320,250" fill="none" stroke="#22c55e" stroke-width="2"/>
+                </svg>
+            `,
+            cosmic_cheremsha: `
+                <svg viewBox="0 0 400 300" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="300" fill="#1c1917"/>
+                    <!-- Космическая пыльца -->
+                    <circle cx="100" cy="80" r="2" fill="#eab308" opacity="0.6"/>
+                    <circle cx="300" cy="220" r="3" fill="#eab308" opacity="0.4"/>
+                    <!-- Сияние за Черемшой -->
+                    <circle cx="200" cy="150" r="110" fill="#ca8a04" opacity="0.25"/>
+                    <circle cx="200" cy="150" r="85" fill="#eab308" opacity="0.15"/>
+                    
+                    <!-- Уши кролика в космо-шлеме -->
+                    <g>
+                        <ellipse cx="145" cy="80" rx="22" ry="75" fill="#a16207" transform="rotate(-15 145 80)"/>
+                        <ellipse cx="145" cy="80" rx="10" ry="55" fill="#fbcfe8" transform="rotate(-15 145 80)"/>
+                        <ellipse cx="255" cy="80" rx="22" ry="75" fill="#a16207" transform="rotate(15 255 80)"/>
+                        <ellipse cx="255" cy="80" rx="10" ry="55" fill="#fbcfe8" transform="rotate(15 255 80)"/>
+                    </g>
+                    
+                    <!-- Великолепный Шлем скафандра (полупрозрачный купол) -->
+                    <circle cx="200" cy="165" r="95" fill="rgba(14, 116, 144, 0.2)" stroke="#06b6d4" stroke-width="3"/>
+                    <path d="M 130,120 Q 200,95 270,120" stroke="rgba(255,255,255,0.4)" stroke-width="3" fill="none"/>
+
+                    <!-- Роскошная космическая грива -->
+                    <circle cx="200" cy="175" r="75" fill="#854d0e"/>
+                    <circle cx="150" cy="150" r="50" fill="#713f12"/>
+                    <circle cx="250" cy="150" r="50" fill="#713f12"/>
+                    <circle cx="200" cy="225" r="55" fill="#713f12"/>
+
+                    <!-- Лик Божества -->
+                    <circle cx="200" cy="170" r="45" fill="#eab308"/>
+                    
+                    <!-- Строгие, но справедливые глаза -->
+                    <path d="M 172,155 Q 180,150 188,158" stroke="#000" stroke-width="3" fill="none"/>
+                    <path d="M 228,155 Q 220,150 212,158" stroke="#000" stroke-width="3" fill="none"/>
+                    <circle cx="180" cy="161" r="3" fill="#000"/>
+                    <circle cx="220" cy="161" r="3" fill="#000"/>
+                    
+                    <!-- Нос и благородный рот -->
+                    <polygon points="195,178 205,178 200,185" fill="#000"/>
+                    <path d="M200 185 Q200 195 190 192 M200 185 Q200 195 210 192" stroke="#000" stroke-width="2" fill="none"/>
+
+                    <!-- Усы, развивающиеся в невесомости -->
+                    <line x1="150" y1="175" x2="175" y2="180" stroke="#000" stroke-width="1.5"/>
+                    <line x1="145" y1="185" x2="175" y2="185" stroke="#000" stroke-width="1.5"/>
+                    <line x1="250" y1="175" x2="225" y2="180" stroke="#000" stroke-width="1.5"/>
+                    <line x1="255" y1="185" x2="225" y2="185" stroke="#000" stroke-width="1.5"/>
+                    
+                    <!-- Орден на скафандре -->
+                    <polygon points="200,215 205,225 215,225 207,232 210,242 200,236 190,242 193,232 185,225 195,225" fill="#f43f5e"/>
+                </svg>
+            `,
+            reactor_core: `
+                <svg viewBox="0 0 400 300" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="300" fill="#0f172a"/>
+                    <!-- Силовые линии реактора -->
+                    <line x1="50" y1="0" x2="50" y2="300" stroke="#334155" stroke-width="10"/>
+                    <line x1="350" y1="0" x2="350" y2="300" stroke="#334155" stroke-width="10"/>
+                    <!-- Энергетическое поле -->
+                    <rect x="70" y="50" width="260" height="200" fill="rgba(234, 88, 12, 0.1)" stroke="#ea580c" stroke-width="4" stroke-dasharray="15, 10"/>
+                    <!-- Космическая Сверхпроводящая Стекловата -->
+                    <g transform="translate(140, 90)">
+                        <path d="M10 80 Q60 10 110 80" fill="none" stroke="#fef08a" stroke-width="8" opacity="0.9"/>
+                        <path d="M30 90 Q60 30 90 90" fill="none" stroke="#f59e0b" stroke-width="6" opacity="0.8"/>
+                        <!-- Искры вокруг -->
+                        <circle cx="20" cy="40" r="3" fill="#fff"/>
+                        <circle cx="100" cy="30" r="2" fill="#fff"/>
+                        <circle cx="60" cy="15" r="4" fill="#fb7185"/>
+                    </g>
+                    <text x="200" y="280" fill="#ef4444" font-size="14" font-weight="bold" text-anchor="middle" class="glow-text">ВНИМАНИЕ! ПЕРЕГРЕВ КОСМО-СТЕКЛОВАТЫ!</text>
+                </svg>
+            `
+        };
+
+        // Состояние игрока
+        let playerState = {
+            inventory: [],
+            respectOfCheremsha: 0,
+            hasKey: false
+        };
+
+        // Сценарий игры
+        const story = {
+            start: {
+                image: scenes.portal,
+                speaker: "Введение",
+                text: "После того как вы пожали лапу Черемше и согласились на Вознесение, реальность лопнула как советский воздушный шарик. Вы оказались в Подпространстве Абсолютного Коммунизма. Вокруг сияют созвездия, а перед вами величественно парит космическая Гипер-Хрущёвка.",
+                choices: [
+                    { text: "Посмотреть на странный летящий объект вдалеке", next: "potuzhnolit_encounter" },
+                    { text: "Спросить Черемшу: 'Где мы?'", next: "what_is_this" },
+                    { text: "Попробовать потрогать космическую пыль", next: "touch_dust" }
+                ]
+            },
+            potuzhnolit_encounter: {
+                image: scenes.potuzhnolit,
+                speaker: "Неожиданная встреча",
+                text: "Мимо вас на невероятной скорости проносится футуристичный самолёт с гордой надписью «ПОТУЖНОЛІТ». За штурвалом сидит человек в летных очках, он машет вам рукой, кричит что-то неразборчивое, но очень мощное, и исчезает в гиперпространстве.",
+                choices: [
+                    { text: "Проводить его взглядом и обратиться к Черемше", next: "what_is_this" }
+                ]
+            },
+            what_is_this: {
+                image: scenes.cosmic_cheremsha,
+                speaker: "Черемша",
+                text: "Черемша плавно поворачивает голову в прозрачном скафандре. «Мы на пороге новой эры, Инженер. Это ЦУП-Хрущёвка №9. Отсюда мы координируем запуск Космического ГОСТа по всей Галактике. Но у нас ЧП».",
+                choices: [
+                    { text: "«Какое ЧП?»", next: "the_problem" }
+                ]
+            },
+            touch_dust: {
+                image: scenes.portal,
+                speaker: "Внутренний голос",
+                text: "Вы пытаетесь поймать светящуюся пылинку. Внезапно она пахнет свежим укропом и черным хлебом. Черемша неодобрительно хмыкает: «Не отвлекайся на космические специи, товарищ».",
+                choices: [
+                    { text: "Послушаться и спросить о деле", next: "the_problem" }
+                ]
+            },
+            the_problem: {
+                image: scenes.reactor_core,
+                speaker: "Черемша",
+                text: "«Наш главный квантовый реактор, работающий на Сверхпроводящей Стекловате марки ГОСТ-88, перегрелся. Без ручного вмешательства вся Вселенная превратится в один сплошной колючий утеплитель!»",
+                choices: [
+                    { text: "«Я готов помочь! Веди в реакторный отсек»", next: "reactor_entrance" },
+                    { text: "«А может... просто съесть лишнюю стекловату?»", next: "suggest_eat" }
+                ]
+            },
+            suggest_eat: {
+                image: scenes.cosmic_cheremsha,
+                speaker: "Черемша",
+                text: "Ее кроличьи уши удивленно встают торчком внутри шлема. «Съесть СВЕРХПРОВОДЯЩУЮ стекловату? Это безумие... Хотя в тебе течет сила первой части. Но сначала нам нужен Ключ от Пульта Управления».",
+                choices: [
+                    { text: "Искать Ключ в коридорах Хрущевки", next: "search_corridor" }
+                ]
+            },
+            reactor_entrance: {
+                image: scenes.inside_khrushchyovka,
+                speaker: "ЦУП Хрущевки",
+                text: "Вы входите в отсек управления. Стены обиты благородным красным космо-ковром. На панели горит тревожная красная лампа. Дверь в ядро заблокирована цифровым замком.",
+                choices: [
+                    { text: "Осмотреть старый советский сейф в углу", next: "inspect_safe" },
+                    { text: "Попробовать выбить дверь плечом", next: "ram_door" }
+                ]
+            },
+            search_corridor: {
+                image: scenes.inside_khrushchyovka,
+                speaker: "Коридор Хрущевки",
+                text: "Вы блуждаете по бесконечным коридорам. На дверях висят таблички: 'Отдел квантовой засолки', 'Лаборатория межгалактического кефира'. На полу вы замечаете странный предмет — Ключ на 13 с гравировкой 'СССР'.",
+                choices: [
+                    { text: "Ввести Ключ", action: () => { playerState.inventory.push("Ключ на 13"); playerState.hasKey = true; return "key_taken"; } }
+                ]
+            },
+            key_taken: {
+                image: scenes.inside_khrushchyovka,
+                speaker: "Инвентарь",
+                text: "Вы подобрали Ключ! Теперь вы чувствуете себя настоящим хозяином галактической сантехники.",
+                choices: [
+                    { text: "Вернуться к Черемше в ЦУП", next: "reactor_entrance" }
+                ]
+            },
+            inspect_safe: {
+                image: scenes.inside_khrushchyovka,
+                speaker: "Сейф",
+                text: "Вы подходите к железному сейфу. На нем кодовый замок с буквами. Черемша подсказывает: «Код — это аббревиатура главного ведомства твоей прошлой жизни».",
+                choices: [
+                    { text: "Ввести код 'НИИ'", next: "safe_opened" },
+                    { text: "Ввести код 'КГБ'", next: "safe_fail" },
+                    { text: "Использовать Ключ на 13", condition: () => playerState.hasKey, next: "safe_broken" }
+                ]
+            },
+            safe_fail: {
+                image: scenes.inside_khrushchyovka,
+                speaker: "Сейф",
+                text: "Сейф издает недовольный звук, похожий на гудок советского телефона-автомата. Код неверный.",
+                choices: [
+                    { text: "Попробовать другой код", next: "inspect_safe" }
+                ]
+            },
+            safe_opened: {
+                image: scenes.inside_khrushchyovka,
+                speaker: "Сейф открыт!",
+                text: "Сейф со скрипом открывается. Внутри лежит блестящий артефакт: Сгущенка Космического Резерва и Квантовая Отвертка.",
+                choices: [
+                    { text: "Забрать всё в инвентарь", action: () => { playerState.inventory.push("Сгущенка"); playerState.inventory.push("Отвертка"); return "reactor_ready"; } }
+                ]
+            },
+            safe_broken: {
+                image: scenes.inside_khrushchyovka,
+               
